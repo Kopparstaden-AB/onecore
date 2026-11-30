@@ -3,6 +3,7 @@ import knex from 'knex'
 import {
   ContactListParams,
   ContactsRepository,
+  PageInfo,
 } from '@src/adapters/contact-adapter'
 import {
   PhoneNumber,
@@ -361,7 +362,10 @@ export const xpandContactsRepository = (
       return contactCodes
     },
 
-    getContactsUpdatedSince: function (since: Date): Promise<Contact[]> {
+    getContactsUpdatedSince: function (since: Date): Promise<{
+      contacts: Contact[]
+      pageInfo: PageInfo
+    }> {
       throw new Error('Function not implemented.')
     },
   }
