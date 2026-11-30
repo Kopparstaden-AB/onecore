@@ -1,6 +1,6 @@
 {
   "name": "onecore-monorepo",
-  "version": "1.6.63",
+  "version": "1.6.64",
   "private": true,
   "author": "Bostads AB Mimer",
   "packageManager": "pnpm@10.28.1",
