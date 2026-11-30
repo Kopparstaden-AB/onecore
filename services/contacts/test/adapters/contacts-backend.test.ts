@@ -1,20 +1,12 @@
 import { ZodError } from 'zod'
-import { Config } from '@src/common/config'
+import config, { Config } from '@src/common/config'
 import { ContactsBackendConfigError, makeContactsBackend } from '@src/adapters'
 
-const dbParams = {
-  host: 'localhost',
-  user: 'user',
-  password: 'password',
-  database: 'db',
-  port: 1433,
-}
-
 const baseConfig: Config = {
-  port: 0,
+  port: 5093,
   applicationName: 'contacts-test',
-  xpandDatabase: dbParams,
-  contactsDatabase: dbParams,
+  xpandDatabase: config.xpandDatabase,
+  contactsDatabase: config.contactsDatabase,
   xpandSoap: {
     url: '',
     username: '',
@@ -52,6 +44,7 @@ describe(makeContactsBackend, () => {
     expect(backend.contactWriter).toBeDefined()
     expect(backend.relationDependencies).toBeDefined()
 
+    await Promise.allSettled(backend.resources.map((r) => r.init()))
     await Promise.allSettled(backend.resources.map((r) => r.close()))
   })
 
@@ -68,7 +61,6 @@ describe(makeContactsBackend, () => {
     const backend = makeContactsBackend(
       withBackend('momentum', { momentumApi })
     )
-
     const result = await backend.contactWriter.createContact({
       nationalId: '199001011234',
       firstName: 'Test',
