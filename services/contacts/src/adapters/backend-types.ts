@@ -17,6 +17,11 @@ export type ContactsBackend = {
    * teardown; empty for a backend that holds no database connections.
    */
   resources: Resource<Knex>[]
+  /**
+   * Brings the backend's own storage up to date. Run once at startup, before
+   * serving; a no-op for a backend that owns no storage.
+   */
+  migrate: () => Promise<void>
 }
 
 /**

@@ -43,6 +43,13 @@ The data quality of the production source is, for lack of better words, all over
 The bulk of the application deals with making the unstructured information searchable and presentable.
 For any meaningful testing, manual or automated, you will need a data set that is production-like.
 
+### Migrations
+
+Each backend owns its storage and migrates it at app start (`ContactsBackend.migrate`, called from
+`src/index.ts` before serving; a failure exits the process). The Xpand backend applies the knex migrations
+in `migrations/` to the contacts database; Momentum owns no database and needs none, so one `pnpm start`
+works for every backend.
+
 ### Protected identity (skyddad identitet)
 
 An individual with `cmctc.lagsokt` set has a protected identity. Every contact carries

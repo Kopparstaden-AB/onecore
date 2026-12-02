@@ -27,6 +27,10 @@ export interface AppContext {
      */
     resources: Resource<Knex>[]
     /**
+     * Brings the selected backend's storage up to date; run before serving.
+     */
+    migrate: () => Promise<void>
+    /**
      * Configurable Koa middlewares.
      */
     middlewares: Koa.Middleware[]
@@ -103,6 +107,7 @@ export const makeAppContext = (
     config: config,
     infrastructure: {
       resources: backend.resources,
+      migrate: backend.migrate,
       middlewares: middlewares,
     },
     modules: {

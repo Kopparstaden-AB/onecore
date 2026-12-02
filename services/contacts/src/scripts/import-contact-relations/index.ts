@@ -19,8 +19,9 @@
  * nothing.
  */
 import fs from 'node:fs/promises'
-import knex, { Knex } from 'knex'
-import { KnexConnectionParameters, logger } from '@onecore/utilities'
+import { Knex } from 'knex'
+import { logger } from '@onecore/utilities'
+import { connectKnex } from '@src/adapters/db'
 import config from '@src/common/config'
 import { runImport } from './import'
 import {
@@ -31,25 +32,6 @@ import {
   parseArgs,
 } from './cli'
 
-// Plain, one-shot knex instances rather than the app's Resource wrapper: a
-// Resource whose init() throws skips its own finally (the other resource's
-// healthcheck interval and the failed one's forever-retrying heal timer keep
-// the process alive after "failed" is logged), and a healthcheck blip during
-// a long run would call knex.destroy() out from under the running
-// transaction. Neither is appropriate for a script that runs once and exits.
-const connect = (params: KnexConnectionParameters): Knex =>
-  knex({
-    client: 'mssql',
-    connection: {
-      host: params.host,
-      user: params.user,
-      password: params.password,
-      port: Number(params.port),
-      database: params.database,
-    },
-    pool: { min: 1, max: 5 },
-  })
-
 const main = async () => {
   const { dryRun, force } = parseArgs(process.argv.slice(2))
 
@@ -59,8 +41,8 @@ const main = async () => {
     process.stdout.write(
       `${formatTargets(config.xpandDatabase, config.contactsDatabase)}\n\n`
     )
-    xpandDb = connect(config.xpandDatabase)
-    contactsDb = connect(config.contactsDatabase)
+    xpandDb = connectKnex(config.xpandDatabase)
+    contactsDb = connectKnex(config.contactsDatabase)
 
     const report = await runImport({ xpandDb, contactsDb, dryRun, force })
     logger.info({ report }, 'importContactRelations.summary')

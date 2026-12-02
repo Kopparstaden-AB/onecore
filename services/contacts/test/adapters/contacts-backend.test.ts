@@ -57,6 +57,14 @@ describe(makeContactsBackend, () => {
     expect(backend.contactsRepository).toBeDefined()
   })
 
+  it('migrates the momentum backend without any connection', async () => {
+    const backend = makeContactsBackend(
+      withBackend('momentum', { momentumApi })
+    )
+
+    await expect(backend.migrate()).resolves.toBeUndefined()
+  })
+
   it('refuses contact creation on the momentum backend', async () => {
     const backend = makeContactsBackend(
       withBackend('momentum', { momentumApi })

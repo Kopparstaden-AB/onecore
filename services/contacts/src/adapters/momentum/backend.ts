@@ -42,5 +42,6 @@ export const makeMomentumBackend = (config: Config): ContactsBackend => {
     contactWriter: momentumContactWriter,
     relationDependencies: momentumRelationDependencies,
     resources: [],
+    migrate: async () => {},
   }
 }

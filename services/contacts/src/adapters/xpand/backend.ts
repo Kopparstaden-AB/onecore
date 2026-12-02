@@ -1,8 +1,12 @@
-import { type Resource } from '@onecore/utilities'
+import {
+  type KnexConnectionParameters,
+  logger,
+  type Resource,
+} from '@onecore/utilities'
 import { Knex } from 'knex'
 import { Config } from '@src/common/config'
 import { ContactsBackend } from '@src/adapters/backend-types'
-import { contactsDbClient } from '@src/adapters/db'
+import { connectKnex, contactsDbClient } from '@src/adapters/db'
 import { makeRelationDependencies } from '@src/services/contacts-service/relations'
 import { xpandDbClient } from './db'
 import { xpandContactsRepository } from './repository'
@@ -12,6 +16,23 @@ export type XpandBackend = ContactsBackend & {
   xpandDb: Resource<Knex>
   /** The contacts service's own database, holding `contact_relation`. */
   contactsDb: Resource<Knex>
+}
+
+export const migrateContactsDb = async (
+  params: KnexConnectionParameters
+): Promise<void> => {
+  const db = connectKnex(params)
+  try {
+    const [batch, migrations] = await db.migrate.latest({
+      loadExtensions: ['.cjs'],
+    })
+    logger.info({ batch, migrations }, 'xpandBackend.migrate')
+  } catch (err: unknown) {
+    logger.error({ err }, 'xpandBackend.migrate')
+    throw err
+  } finally {
+    await db.destroy()
+  }
 }
 
 /**
@@ -30,6 +51,7 @@ export const makeXpandBackend = (config: Config): XpandBackend => {
     contactWriter: xpandSoapContactWriter(config.xpandSoap),
     relationDependencies: makeRelationDependencies(xpandDb, contactsDb),
     resources: [xpandDb, contactsDb],
+    migrate: () => migrateContactsDb(config.contactsDatabase),
     xpandDb,
     contactsDb,
   }
